@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой Ресурс Prototype</title>
+  <style>
+    body { margin: 0; font-family: Inter, Arial, sans-serif; background: #f4f7fb; color: #12263f; }
+    .shell { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+    .sidebar { background: linear-gradient(180deg, #122641, #173a67); color: #eef5ff; padding: 24px; }
+    .sidebar h1 { margin: 0 0 8px; font-size: 28px; }
+    .sidebar p { margin: 0 0 24px; color: #c7d7ed; }
+    .sidebar button { width: 100%; margin-bottom: 10px; border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
+    .sidebar button.active { background: #ffffff; color: #163b63; }
+    .sidebar button:not(.active) { background: rgba(255,255,255,0.10); color: #eef5ff; }
+    .content { padding: 28px; }
+    .header h2 { margin: 0 0 6px; font-size: 30px; }
+    .header p { margin: 0; color: #627486; }
+    .grid { display: grid; gap: 16px; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 20px; }
+    .card, .panel { background: white; border: 1px solid #dde7f0; border-radius: 18px; box-shadow: 0 12px 28px rgba(19,34,56,0.05); }
+    .card { padding: 18px; }
+    .card .label { color: #66788a; font-size: 14px; margin-bottom: 8px; }
+    .card .value { font-size: 30px; font-weight: 800; }
+    .card .sub { color: #66788a; font-size: 14px; margin-top: 4px; }
+    .layout2 { grid-template-columns: 1.3fr 1fr; margin-top: 20px; }
+    .panel { padding: 18px; }
+    .panel h3 { margin: 0 0 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #e6edf5; text-align: left; font-size: 14px; }
+    th { color: #627486; font-weight: 700; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #edf5ff; color: #22589d; font-size: 12px; font-weight: 700; }
+    .news { display: grid; gap: 12px; }
+    .news-item { padding: 14px; background: #f8fbff; border: 1px solid #dce8f6; border-radius: 14px; }
+    .news-item small { color: #64748b; }
+    .toolbar { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .toolbar input, .toolbar button { border-radius: 12px; padding: 10px 14px; border: 1px solid #cfd9e6; }
+    .toolbar button { background: #2b6dd4; color: white; border: 0; font-weight: 700; cursor: pointer; }
+    .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+    .chart { padding: 18px; }
+    .bars { display: grid; gap: 12px; }
+    .bar-row { display: grid; grid-template-columns: 140px 1fr 92px; gap: 12px; align-items: center; }
+    .track { background: #edf3fb; border-radius: 999px; height: 14px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #60a5fa); transform-origin: left; animation: grow 1s ease forwards; }
+    .mini-line { display: flex; align-items: end; gap: 8px; height: 160px; padding: 10px 0; }
+    .mini-line span { flex: 1; background: linear-gradient(180deg, #93c5fd, #2563eb); border-radius: 12px 12px 4px 4px; animation: growY 1s ease forwards; transform-origin: bottom; }
+    @keyframes grow { from { width: 0; } }
+    @keyframes growY { from { transform: scaleY(0.05); } }
+    @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } .layout2, .charts { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <h1>Мой Ресурс</h1>
+    <p>Быстрый HTML-прототип интерфейса для показа на ноутбуке без установки зависимостей.</p>
+    <button id="residentBtn" class="active">Кабинет жильца</button>
+    <button id="adminBtn">Кабинет администратора</button>
+    <p style="margin-top: 24px; font-size: 14px;">Полная версия проекта лежит в папках <strong>frontend</strong> и <strong>backend-patch</strong>.</p>
+  </aside>
+  <main class="content">
+    <div id="app"></div>
+  </main>
+</div>
+
+<script>
+  const residentData = {
+    title: 'Личный кабинет жильца',
+    subtitle: 'Просмотр потребления, тарифов, новостей и ручной ввод показаний.',
+    cards: [
+      ['Сумма за месяц', '7 640.32', 'Апрель 2026'],
+      ['Совокупный расход', '214.88', 'Все ресурсы'],
+      ['Новости', '3', 'Активные публикации'],
+      ['Тарифы', '5', 'Текущие ставки']
+    ],
+    table: [
+      ['Холодная вода', '9.82 м³', '32.50 / м³', '324.15', 'ручн. 2 / авто 21'],
+      ['Горячая вода', '6.14 м³', '115.20 / м³', '714.23', 'ручн. 1 / авто 21'],
+      ['Электроэнергия', '146.50 кВт·ч', '4.95 / кВт·ч', '725.18', 'авто 22'],
+      ['Газ', '18.30 м³', '8.40 / м³', '156.72', 'авто 22'],
+      ['Отопление', '34.12 Гкал', '1875.00 / Гкал', '5 719.04', 'авто 22']
+    ],
+    news: [
+      ['Запущен кабинет жильца', 'Теперь жильцы могут смотреть тарифы, новости и расход ресурсов онлайн.', '13.04.2026 10:00'],
+      ['Обновлены тарифы на коммунальные услуги', 'В системе доступны демонстрационные тарифы по воде, электричеству, газу и отоплению.', '18.04.2026 09:00'],
+      ['Добавлена загрузка показаний', 'Файлы с показаниями можно загружать в кабинет жильца и в панель администратора.', '21.04.2026 11:30']
+    ],
+    side: [
+      ['Холодная вода', '32.50 / м³'],
+      ['Горячая вода', '115.20 / м³'],
+      ['Электроэнергия', '4.95 / кВт·ч'],
+      ['Газ', '8.40 / м³'],
+      ['Отопление', '1875.00 / Гкал']
+    ]
+  };
+
+  const adminData = {
+    title: 'Панель администратора',
+    subtitle: 'Агрегированная статистика по дому, жильцы, тарифы и общий журнал показаний.',
+    cards: [
+      ['Жильцы', '48', 'Активные кабинеты'],
+      ['Тарифы', '5', 'Активные ставки'],
+      ['Сегодняшние записи', '176', 'Из них авто: 168'],
+      ['Оценка начислений', '286 541.90', 'По дому за месяц']
+    ],
+    table: [
+      ['Холодная вода', '421.85 м³', '32.50 / м³', '13 715.13'],
+      ['Горячая вода', '289.60 м³', '115.20 / м³', '33 359.92'],
+      ['Электроэнергия', '6 912.30 кВт·ч', '4.95 / кВт·ч', '34 216.89'],
+      ['Газ', '488.70 м³', '8.40 / м³', '4 108.08'],
+      ['Отопление', '107.80 Гкал', '1875.00 / Гкал', '202 141.88']
+    ],
+    news: [
+      ['Топ потребитель: квартира 36', 'Потребление за месяц — 38.91 условных единиц.', '1 место'],
+      ['Топ потребитель: квартира 25', 'Потребление за месяц — 31.22 условных единиц.', '2 место'],
+      ['Топ потребитель: квартира 12', 'Потребление за месяц — 28.47 условных единиц.', '3 место']
+    ],
+    side: [
+      ['Записи за месяц', '4 220'],
+      ['Ручной ввод', '184'],
+      ['Система', '4 036'],
+      ['Новые жильцы', '3'],
+      ['Новости', '3']
+    ]
+  };
+
+  function buildCharts(mode) {
+    return mode === 'resident'
+      ? {
+          bars: [
+            ['Вода', 15.96, 'м³'],
+            ['Электроэнергия', 146.5, 'кВт·ч'],
+            ['Газ', 18.3, 'м³'],
+            ['Отопление', 34.12, 'Гкал']
+          ],
+          trend: [25, 38, 42, 31, 45, 53, 48, 57]
+        }
+      : {
+          bars: [
+            ['Вода', 711.45, 'м³'],
+            ['Электроэнергия', 6912.3, 'кВт·ч'],
+            ['Газ', 488.7, 'м³'],
+            ['Отопление', 107.8, 'Гкал']
+          ],
+          trend: [58, 62, 67, 71, 76, 81, 78, 85]
+        };
+  }
+
+  function render(data, mode) {
+    const app = document.getElementById('app');
+    const charts = buildCharts(mode);
+    const max = Math.max(...charts.bars.map(item => item[1]));
+    app.innerHTML = `
+      <div class="header">
+        <h2>${data.title}</h2>
+        <p>${data.subtitle}</p>
+      </div>
+
+      <div class="toolbar">
+        <input type="month" value="2026-04" />
+        <button>${mode === 'resident' ? 'Загрузить показания' : 'Загрузить файл показаний'}</button>
+      </div>
+
+      <div class="grid cards">
+        ${data.cards.map(([label, value, sub]) => `
+          <div class="card">
+            <div class="label">${label}</div>
+            <div class="value">${value}</div>
+            <div class="sub">${sub}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="grid layout2">
+        <section class="panel">
+          <h3>${mode === 'resident' ? 'Ресурсы квартиры' : 'Агрегированное потребление по дому'}</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Ресурс</th>
+                <th>${mode === 'resident' ? 'Расход' : 'Общий расход'}</th>
+                <th>Тариф</th>
+                <th>${mode === 'resident' ? 'Начисление' : 'Оценка начислений'}</th>
+                <th>${mode === 'resident' ? 'Источник' : ''}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.table.map((row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                  <td>${row[1]}</td>
+                  <td>${row[2]}</td>
+                  <td>${row[3]}</td>
+                  <td>${row[4] || ''}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel">
+          <h3>${mode === 'resident' ? 'Новости и тарифы' : 'Оперативная сводка'}</h3>
+          <div class="news">
+            ${data.news.map(([title, text, meta]) => `
+              <div class="news-item">
+                <small>${meta}</small>
+                <h4 style="margin: 8px 0;">${title}</h4>
+                <div>${text}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="height: 14px;"></div>
+          <div class="news">
+            ${data.side.map(([name, value]) => `
+              <div class="news-item" style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${name}</strong>
+                <span class="pill">${value}</span>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  const residentBtn = document.getElementById('residentBtn');
+  const adminBtn = document.getElementById('adminBtn');
+
+  residentBtn.addEventListener('click', () => {
+    residentBtn.classList.add('active');
+    adminBtn.classList.remove('active');
+    render(residentData, 'resident');
+  });
+
+  adminBtn.addEventListener('click', () => {
+    adminBtn.classList.add('active');
+    residentBtn.classList.remove('active');
+    render(adminData, 'admin');
+  });
+
+  render(residentData, 'resident');
+</script>
+</body>
+</html>
